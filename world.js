@@ -42,14 +42,28 @@ function drawTower(b,h1,h2,fg){
 }
 
 function loop(){
-  t+=.03;const sp=keys.ShiftLeft?3.2:1.0,fx=-Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=Math.sin(cam.yaw);
-  if(keys.KeyW||keys.ArrowUp){cam.x+=fx*sp;cam.z+=fz*sp}if(keys.KeyS||keys.ArrowDown){cam.x-=fx*sp;cam.z-=fz*sp}
-  if(keys.KeyA||keys.ArrowLeft){cam.x-=rx*sp;cam.z-=rz*sp}if(keys.KeyD||keys.ArrowRight){cam.x+=rx*sp;cam.z+=rz*sp}
-  if(keys.Space)cam.y+=sp*.9;if(keys.KeyC)cam.y=Math.max(6.2,cam.y-sp*.9);
+  t+=.03;
+  const moving=keys.KeyW||keys.ArrowUp||keys.KeyS||keys.ArrowDown||keys.KeyA||keys.ArrowLeft||keys.KeyD||keys.ArrowRight;
+  const sp=keys.ShiftLeft?1.8:0.85;
+  const fx=-Math.sin(cam.yaw),fz=Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=Math.sin(cam.yaw);
 
-  const sky=ctx.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#cfc9b6');sky.addColorStop(.55,'#e8e1cc');sky.addColorStop(1,'#8c917a');
-  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  if(keys.KeyW||keys.ArrowUp){cam.x+=fx*sp;cam.z+=fz*sp}
+  if(keys.KeyS||keys.ArrowDown){cam.x-=fx*sp;cam.z-=fz*sp}
+  if(keys.KeyA||keys.ArrowLeft){cam.x-=rx*sp;cam.z-=rz*sp}
+  if(keys.KeyD||keys.ArrowRight){cam.x+=rx*sp;cam.z+=rz*sp}
+
+  // Прыжок и гравитация
+  if(keys.Space&&cam.grounded){cam.vy=0.85;cam.grounded=false}
+  cam.y+=cam.vy;
+  if(cam.y>6.5){cam.vy-=0.045}
+  else{cam.y=6.5;cam.vy=0;cam.grounded=true}
+
+  // Плавное покачивание головы при ходьбе и беге
+  if(moving&&cam.grounded){
+    cam.bob+=keys.ShiftLeft?0.24:0.15;
+    cam.y=6.5+Math.sin(cam.bob)*(keys.ShiftLeft?0.28:0.15);
+  }
+
 
   // Объемные дрейфующие облака
   clouds.forEach(cl=>{
