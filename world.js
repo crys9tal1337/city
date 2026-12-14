@@ -6,7 +6,6 @@ function drawTower(b,h1,h2,fg){
   if(cam.z>z2)poly([[x1,sh,z2],[x2,sh,z2],[x2,H1,z2],[x1,H1,z2]],cw,'#4a4235');
   if(cam.x<x1)poly([[x1,sh,z1],[x1,sh,z2],[x1,H1,z2],[x1,H1,z1]],'#948974','#4a4235');
   if(cam.x>x2)poly([[x2,sh,z1],[x2,sh,z2],[x2,H1,z2],[x2,H1,z1]],'#6b6150','#4a4235');
-  // Золотой карниз по верхнему краю основного яруса
   poly([[x1-1,H1-2,z1-1],[x2+1,H1-2,z1-1],[x2+1,H1+1,z2+1],[x1-1,H1+1,z2+1]],'#a39782','#d4af37',1.4);
 
   if(tp===0){
@@ -31,7 +30,6 @@ function drawTower(b,h1,h2,fg){
       poly([[tx1,H2,z1+8],[tx2,H2,z1+8],[tx,H2+22,b.bz]],'#d4af37','#6e5514');
     });
   }
-  // Теплый свет в высоких стрельчатых окнах
   if(fg>.35)for(let wy=15;wy<H1-15;wy+=22){
     const winCol=hash(wy,b.ix)>.3?'#d9a54c':'#2e271f';
     if(cam.x<x1)poly([[x1-.2,wy,z1+12],[x1-.2,wy,z2-12],[x1-.2,wy+10,z2-12],[x1-.2,wy+10,z1+12]],winCol,'#5c4928');
@@ -52,20 +50,20 @@ function loop(){
   if(keys.KeyA||keys.ArrowLeft){cam.x-=rx*sp;cam.z-=rz*sp}
   if(keys.KeyD||keys.ArrowRight){cam.x+=rx*sp;cam.z+=rz*sp}
 
-  // Прыжок и гравитация
   if(keys.Space&&cam.grounded){cam.vy=0.85;cam.grounded=false}
   cam.y+=cam.vy;
   if(cam.y>6.5){cam.vy-=0.045}
   else{cam.y=6.5;cam.vy=0;cam.grounded=true}
 
-  // Плавное покачивание головы при ходьбе и беге
   if(moving&&cam.grounded){
     cam.bob+=keys.ShiftLeft?0.24:0.15;
     cam.y=6.5+Math.sin(cam.bob)*(keys.ShiftLeft?0.28:0.15);
   }
 
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#cfc9b6');sky.addColorStop(.55,'#e8e1cc');sky.addColorStop(1,'#8c917a');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
 
-  // Объемные дрейфующие облака
   clouds.forEach(cl=>{
     cl.x+=cl.sp;if(cl.x-cam.x>750)cl.x=cam.x-750;
     const cp=proj(cl.x,cl.y,cl.z);
@@ -87,7 +85,6 @@ function loop(){
     poly([[b.bx-sw,sh,b.bz-sw],[b.bx+sw,sh,b.bz-sw],[b.bx+sw,sh,b.bz+sw],[b.bx-sw,sh,b.bz+sw]],'#a39882','#5c5343');
     drawTower(b,h1,h2,fg);
     if(fg>.38)drawStreetProps(b.bx,b.bz,sw,sh,h1);
-    // Дуговые арочные мосты между зданиями
     if(h2>.46&&fg>.28){
       const by=46,xA=b.bx+36,xB=b.bx+BS-36,mid=(xA+xB)/2;
       poly([[xA,by-12,b.bz-7],[mid,by,b.bz-7],[mid,by+7,b.bz-7],[xA,by+7,b.bz-7]],'#857a65','#474033');
